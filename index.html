@@ -4599,8 +4599,12 @@ window.SURVEY = {
     document.addEventListener('input', onInput);
     document.addEventListener('keydown', onKeyDown);
     document.addEventListener('visibilitychange', onVisibility);
-    document.addEventListener('fullscreenchange', onFullscreenChange);
-    document.addEventListener('webkitfullscreenchange', onFullscreenChange);
+    // Chrome 会同时触发标准与 webkit 前缀事件，只用一个，避免一次退出记两次
+    if ('onfullscreenchange' in document) {
+      document.addEventListener('fullscreenchange', onFullscreenChange);
+    } else {
+      document.addEventListener('webkitfullscreenchange', onFullscreenChange);
+    }
     document.addEventListener('submit', onSubmitForm);
     document.addEventListener('copy', function (e) {
       if (!state.survey || !state.survey.meta.antiCheat.blockCopy) return;
@@ -5413,8 +5417,15 @@ window.SURVEY = {
     });
   }
 
+  var lastFsEventAt = 0;
+
   function onFullscreenChange() {
+    // 双事件 / 同一帧重复触发时只处理一次
+    var now = Date.now();
+    var wasOn = state.isFullscreen;
     state.isFullscreen = isFullscreenOn();
+    if (now - lastFsEventAt < 300 && wasOn === state.isFullscreen) return;
+    lastFsEventAt = now;
     var btn = $('#fs-enter');
     if (btn) btn.hidden = state.isFullscreen;
     if (!state.survey || !state.survey.meta.antiCheat.forceFullscreen) return;
