@@ -1022,6 +1022,23 @@ input[type="checkbox"] ~ .opt-mark { border-radius: 3px; }
 }
 .fs-resume:hover { background: var(--accent-dark); }
 
+/* 已提交题目锁定 */
+.frozen-note {
+  margin: 0 0 10px;
+  padding: 7px 12px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12.5px;
+  display: inline-block;
+}
+.frozen-set { border: 0; margin: 0; padding: 0; min-width: 0; }
+.frozen-set .opt { cursor: default; opacity: .9; }
+.frozen-set .opt:hover { background: #f7f8fb; }
+@media (prefers-color-scheme: dark) {
+  .frozen-set .opt:hover { background: #232a36; }
+}
+
 </style>
 </head>
 <body>
@@ -3868,6 +3885,7 @@ window.SURVEY = {
     submitted: false,
     locked: false,
     isFullscreen: false,
+    frozen: {},
     result: null,
     entered: false,
     adminAuthed: false,
@@ -3964,6 +3982,7 @@ window.SURVEY = {
       remaining: state.remaining,
       switches: state.switches,
       locked: !!state.locked,
+      frozen: state.frozen || {},
       updatedAt: Date.now()
     };
     E.store.set(draftStorageKey(), payload);
@@ -4285,7 +4304,12 @@ window.SURVEY = {
     var total = totalQuestions();
     var num = questionNumber(q);
     var isLast = state.index >= list.length - 1;
+    var frozen = !!state.frozen[q.id];
     var body = q.type === 'section' ? sectionBody(q) : questionBody(q, state.answers[q.id]);
+    if (frozen) {
+      body = '<div class="frozen-note">本题已提交，答案不可修改</div>' +
+        '<fieldset class="frozen-set" disabled>' + body + '</fieldset>';
+    }
     var qno = q.type === 'section' ? '章节' : num + '/' + total;
 
     return '' +
@@ -4803,6 +4827,7 @@ window.SURVEY = {
           state.index = Math.min(Number(draft.index) || 0, Math.max(0, visibleQuestions().length - 1));
           state.startAt = draft.startAt || Date.now();
           state.switches = Number(draft.switches) || 0;
+          state.frozen = draft.frozen || {};
           var elapsed = Math.round((Date.now() - state.startAt) / 1000);
           var left = m.timeLimit > 0 ? Math.max(0, m.timeLimit - elapsed) : 0;
           if (m.timeLimit > 0 && left <= 0) {
@@ -4832,6 +4857,7 @@ window.SURVEY = {
 
   function startFresh() {
     state.locked = false;
+    state.frozen = {};
     var preview = !!state.flags.preview;
     state.answers = {};
     state.grades = {};
@@ -4976,6 +5002,7 @@ window.SURVEY = {
     var list = visibleQuestions();
 
     // 跳题逻辑：q.jump = { when: {...}, to: 'q10' }
+    if (q.type !== 'section') state.frozen[q.id] = true;
     if (q.jump && q.jump.to && E.evalCondition(q.jump.when || q.jump, state.answers)) {
       for (var i = 0; i < list.length; i++) {
         if (list[i].id === q.jump.to) {
@@ -4987,6 +5014,7 @@ window.SURVEY = {
       }
     }
 
+    if (q.type !== 'section') state.frozen[q.id] = true;
     if (state.index >= list.length - 1) { submitFlow(); return; }
     state.index++;
     saveDraft();
@@ -5740,7 +5768,7 @@ window.SURVEY = {
       if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); return; }
       if (/^[1-9]$/.test(e.key)) {
         var q = currentQuestion();
-        if (!q) return;
+        if (!q || state.frozen[q.id]) return;
         var opts = $$('input[name="q-opt"]', $('#q-body'));
         if (opts.length >= Number(e.key)) {
           var inp = opts[Number(e.key) - 1];
@@ -5845,6 +5873,7 @@ window.SURVEY = {
       readValue: readValue,
       readDnd: readDnd,
       validate: validate,
+      next: next,
       registerSwitch: registerSwitch,
       onFullscreenChange: onFullscreenChange,
       isFullscreenOn: isFullscreenOn,
