@@ -4692,6 +4692,7 @@ window.SURVEY = {
     if (name === 'review') { state.view = 'review'; render(); }
     else if (name === 'back-done') { state.view = 'done'; render(); }
     else if (name === 'download') { downloadResponse(); }
+    else if (name === 'download-json') { downloadResponseJson(); }
     else if (name === 'copy-code') { copyResultCode(); }
     else if (name === 'retake') { retakeExam(); }
     else if (name === 'admin-exit') { location.hash = ''; state.view = 'gate'; render(); }
@@ -5587,7 +5588,8 @@ window.SURVEY = {
         : (m.afterSubmit ? E.esc(m.afterSubmit) : '成绩已记录，感谢参与。')) + '</p>' +
       '    <div class="done-actions">' +
       (m.showAnswers ? '      <button class="btn btn-primary" data-act="review" type="button">查看答题详情</button>' : '') +
-      '      <button class="btn btn-ghost" data-act="download" type="button">下载答卷</button>' +
+      '      <button class="btn btn-ghost" data-act="download" type="button">下载答卷（CSV）</button>' +
+      '      <button class="btn btn-ghost" data-act="download-json" type="button">下载 JSON</button>' +
       (m.resultCode ? '      <button class="btn btn-ghost" data-act="copy-code" type="button">复制结果码</button>' : '') +
       '      <button class="btn btn-ghost" data-act="retake" type="button">重新作答</button>' +
       '    </div>' +
@@ -5743,8 +5745,22 @@ window.SURVEY = {
   function downloadResponse() {
     var r = state.result;
     if (!r) return;
+    var who = (r.identity && r.identity.name) || '匿名';
+    var stamp = E.fmtDateTime(Date.now()).replace(/[-: ]/g, '').slice(0, 12);
+
+    // 主出口：CSV 表格（Excel / WPS 直接打开，含 BOM 不乱码）
+    var csv = E.responsesToCSV(state.survey, [r]);
+    download('答卷-' + who + '-' + stamp + '.csv', csv, 'text/csv;charset=utf-8');
+    toast('已导出 CSV，可用 Excel 直接打开');
+  }
+
+  /** 另存完整 JSON（含答案原始值），给需要二次处理的场景 */
+  function downloadResponseJson() {
+    var r = state.result;
+    if (!r) return;
+    var who = (r.identity && r.identity.name) || '匿名';
     var json = JSON.stringify({ v: 1, survey: state.survey.meta.id, response: r }, null, 2);
-    download('答卷-' + (r.identity.name || '匿名') + '-' + Date.now() + '.json', json, 'application/json');
+    download('答卷-' + who + '-' + Date.now() + '.json', json, 'application/json');
   }
 
   function download(filename, content, mime) {
@@ -6013,6 +6029,7 @@ window.SURVEY = {
       lockExam: lockExam,
       resumeFromLock: resumeFromLock,
       retakeExam: retakeExam,
+      buildCsv: function (r) { return E.responsesToCSV(state.survey, [r]); },
       setAsk: function (fn) { askOverride = fn; },
       resetFromLock: resetFromLock,
       nextIdentity: nextIdentity,
