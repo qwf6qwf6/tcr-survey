@@ -1039,6 +1039,20 @@ input[type="checkbox"] ~ .opt-mark { border-radius: 3px; }
   .frozen-set .opt:hover { background: #232a36; }
 }
 
+/* 锁定页操作区 */
+.lock-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 20px auto 0;
+  max-width: 320px;
+}
+.lock-actions .btn { width: 100%; }
+@media (min-width: 560px) {
+  .lock-actions { flex-direction: row; flex-wrap: wrap; max-width: none; justify-content: center; }
+  .lock-actions .btn { width: auto; min-width: 140px; }
+}
+
 </style>
 </head>
 <body>
@@ -4649,6 +4663,9 @@ window.SURVEY = {
       closeSheet();
       return;
     }
+    if (t.closest('#lock-resume')) { resumeFromLock(); return; }
+    if (t.closest('#lock-result')) { resultFromLock(); return; }
+    if (t.closest('#lock-reset')) { resetFromLock(); return; }
     if (t.closest('#fs-enter')) { enterFullscreenForExam(); return; }
     if (t.closest('#fs-resume')) {
       requestExamFullscreen().then(function (ok) { if (ok) hideFsPrompt(); });
@@ -5491,6 +5508,7 @@ window.SURVEY = {
 
   function submit(auto, reason) {
     if (state.submitted) return;
+    state.locked = false;
     readCurrent();
     stopTimer();
 
@@ -5581,13 +5599,78 @@ window.SURVEY = {
 
   function viewLocked() {
     var m = state.survey.meta;
+    var answered = answeredCount();
     return '<div class="exam-page"><div class="exam-center"><div class="card lock-card">' +
       '<div class="done-icon fail">!</div>' +
       '<h1 class="done-title">作答已锁定</h1>' +
       '<p class="lock-msg">' + E.esc(m.antiCheat.lockMessage) + '</p>' +
-      '<p class="done-sub">已记录切屏 ' + state.switches + ' 次，本机本次作答无法继续。</p>' +
-      '<p class="gate-foot">如需恢复请联系管理员；测试时可加 <code>?reset=1</code> 清除本机草稿。</p>' +
+      '<p class="done-sub">已记录切屏 ' + state.switches + ' 次，本机本次作答已暂停。已答 ' + answered + ' / ' + totalQuestions() + ' 题。</p>' +
+      '  <div class="lock-actions">' +
+      '    <button class="btn btn-primary" id="lock-resume" type="button">继续做题（清空切屏计数）</button>' +
+      '    <button class="btn btn-ghost" id="lock-result" type="button">查看结果</button>' +
+      '    <button class="btn btn-ghost" id="lock-reset" type="button">重置</button>' +
+      '  </div>' +
+      '<p class="gate-foot">继续做题会把切屏计数归零；重置会清空本次作答。</p>' +
       '</div></div>' + footerHtml() + '</div>';
+  }
+
+  /** 继续做题：解锁 + 切屏归零 */
+  function resumeFromLock() {
+    state.locked = false;
+    state.switches = 0;
+    state.entered = true;
+    state.submitted = false;
+    state.view = 'question';
+    if (!state.startAt) state.startAt = Date.now();
+    if (state.survey.meta.timeLimit > 0) {
+      var elapsed = Math.round((Date.now() - state.startAt) / 1000);
+      state.remaining = Math.max(0, state.survey.meta.timeLimit - elapsed);
+      if (state.remaining <= 0) { state.remaining = state.survey.meta.timeLimit; }
+    }
+    saveDraft();
+    startTimer();
+    render();
+    updateChrome();
+    enterFullscreenForExam();
+    toast('已恢复作答，切屏计数已清零');
+  }
+
+  /** 查看结果：按当前作答直接交卷出分 */
+  function resultFromLock() {
+    ask('将按当前已答内容交卷并查看成绩，交卷后不能继续作答。确定吗？', '交卷查看', '取消').then(function (yes) {
+      if (!yes) return;
+      state.locked = false;
+      state.submitted = false;
+      state.flags = state.flags || {};
+      state.flags.lockedSubmit = true;
+      submit(false, 'locked-submit');
+    });
+  }
+
+  /** 重置：清空本次作答，回到身份页 */
+  function resetFromLock() {
+    ask('重置会清空本次作答记录，需要重新开始。确定吗？', '确定重置', '取消').then(function (yes) {
+      if (!yes) return;
+      clearDraft();
+      state.locked = false;
+      state.answers = {};
+      state.grades = {};
+      state.frozen = {};
+      state.index = 0;
+      state.switches = 0;
+      state.submitted = false;
+      state.result = null;
+      state.entered = false;
+      state.startAt = 0;
+      state.remaining = 0;
+      stopTimer();
+      exitExamFullscreen();
+      hideFsPrompt();
+      state.view = 'identity';
+      state.identityIndex = 0;
+      render();
+      toast('已重置，请重新填写身份');
+    });
   }
 
   function viewReview() {
@@ -5889,6 +5972,8 @@ window.SURVEY = {
       onFullscreenChange: onFullscreenChange,
       isFullscreenOn: isFullscreenOn,
       lockExam: lockExam,
+      resumeFromLock: resumeFromLock,
+      resetFromLock: resetFromLock,
       nextIdentity: nextIdentity,
       prevIdentity: prevIdentity,
       finishIdentity: finishIdentity,
