@@ -1014,13 +1014,8 @@ input[type="checkbox"] ~ .opt-mark { border-radius: 3px; }
 .fs-icon { font-size: 34px; line-height: 1; color: var(--accent); margin-bottom: 8px; }
 .fs-card h3 { margin: 0 0 6px; font-size: 18px; }
 .fs-card p { margin: 0 0 16px; color: var(--sub); font-size: 13px; line-height: 1.6; }
-.fs-resume {
-  border: none; border-radius: 999px;
-  background: var(--accent); color: #fff;
-  font-size: 14px; padding: 10px 26px; cursor: pointer;
-  box-shadow: 0 6px 18px rgba(43, 140, 255, .35);
-}
-.fs-resume:hover { background: var(--accent-dark); }
+.fs-tip { margin: 0; font-size: 13px; color: var(--accent); font-weight: 500; }
+.fs-prompt { cursor: pointer; }
 
 /* 已提交题目锁定 */
 .frozen-note {
@@ -4667,10 +4662,7 @@ window.SURVEY = {
     if (t.closest('#lock-result')) { resultFromLock(); return; }
     if (t.closest('#lock-reset')) { resetFromLock(); return; }
     if (t.closest('#fs-enter')) { enterFullscreenForExam(); return; }
-    if (t.closest('#fs-resume')) {
-      requestExamFullscreen().then(function (ok) { if (ok) hideFsPrompt(); });
-      return;
-    }
+    if (t.closest('#fs-prompt')) { resumeFullscreenFromPrompt(); return; }
     if (t.closest('#id-next')) { nextIdentity(); return; }
     if (t.closest('#id-prev')) { prevIdentity(); return; }
     if (t.closest('#next-btn')) { next(); return; }
@@ -5462,15 +5454,20 @@ window.SURVEY = {
     var mask = document.createElement('div');
     mask.className = 'fs-prompt';
     mask.id = 'fs-prompt';
+    mask.setAttribute('role', 'button');
+    mask.setAttribute('tabindex', '0');
     mask.innerHTML = '<div class="fs-card">' +
       '<div class="fs-icon">⛶</div>' +
       '<h3>已退出全屏</h3>' +
       '<p>已记录切屏 ' + state.switches + ' 次，达到 ' + state.survey.meta.antiCheat.maxSwitch + ' 次将锁定作答。</p>' +
-      '<button class="fs-resume" id="fs-resume" type="button">点击恢复全屏继续作答</button>' +
+      '<p class="fs-tip">点击屏幕任意位置恢复全屏继续作答</p>' +
       '</div>';
     document.body.appendChild(mask);
-    var btn = $('#fs-resume');
-    if (btn) btn.focus();
+    try { mask.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+  }
+
+  function resumeFullscreenFromPrompt() {
+    requestExamFullscreen().then(function (ok) { if (ok) hideFsPrompt(); });
   }
 
   function hideFsPrompt() {
@@ -5829,6 +5826,11 @@ window.SURVEY = {
    * 键盘
    * ============================================================ */
   function onKeyDown(e) {
+    if ($('#fs-prompt') && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      resumeFullscreenFromPrompt();
+      return;
+    }
     if (state.view === 'identity') {
       var tagI = (e.target.tagName || '').toLowerCase();
       var typingI = tagI === 'input' || tagI === 'textarea' || tagI === 'select';
