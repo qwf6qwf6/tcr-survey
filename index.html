@@ -998,6 +998,30 @@ input[type="checkbox"] ~ .opt-mark { border-radius: 3px; }
 }
 .lock-card code { background: rgba(0, 0, 0, .06); padding: 1px 5px; border-radius: 3px; font-size: 12px; }
 
+/* 强制全屏 */
+.fs-enter { position: fixed; top: 12px; right: 14px; z-index: 25; }
+.fs-prompt {
+  position: fixed; inset: 0; z-index: 95;
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px; background: rgba(18, 24, 38, .82);
+}
+.fs-card {
+  width: min(360px, 100%);
+  background: var(--card); border-radius: 12px;
+  padding: 26px 24px; text-align: center;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .35);
+}
+.fs-icon { font-size: 34px; line-height: 1; color: var(--accent); margin-bottom: 8px; }
+.fs-card h3 { margin: 0 0 6px; font-size: 18px; }
+.fs-card p { margin: 0 0 16px; color: var(--sub); font-size: 13px; line-height: 1.6; }
+.fs-resume {
+  border: none; border-radius: 999px;
+  background: var(--accent); color: #fff;
+  font-size: 14px; padding: 10px 26px; cursor: pointer;
+  box-shadow: 0 6px 18px rgba(43, 140, 255, .35);
+}
+.fs-resume:hover { background: var(--accent-dark); }
+
 </style>
 </head>
 <body>
@@ -1323,6 +1347,7 @@ input[type="checkbox"] ~ .opt-mark { border-radius: 3px; }
         maxSwitch: meta.antiCheat && meta.antiCheat.maxSwitch !== undefined
           ? Math.max(0, Number(meta.antiCheat.maxSwitch) || 0)
           : 2,
+        forceFullscreen: meta.antiCheat ? meta.antiCheat.forceFullscreen === true : false,
         lockMessage: (meta.antiCheat && meta.antiCheat.lockMessage)
           || '官方赛季规划切屏2次后会直接封禁电脑,禁止作答,当前未测试,请自行注意',
         blockCopy: meta.antiCheat ? meta.antiCheat.blockCopy !== false : true,
@@ -2026,7 +2051,7 @@ window.SURVEY = {
   "meta": {
     "id": "rmul-2027-referee-basic",
     "title": "RMUL 2027 裁判系统机载端测评",
-    "subtitle": "裁判系统题库 · 共 36 题 · 每题附出处",
+    "subtitle": "裁判系统题库 · 共 36 题",
     "intro": "本卷取自队内《裁判系统测评题库》，共 36 题，覆盖验收、开箱、安装、使用、归还等场景。\n题型包含单选、多选、判断和填空，每题 5 分。交卷后可在答题详情里查看依据。\n切屏会被记录，达到 2 次后本机锁定作答，请勿切换窗口。",
     "timeLimit": 1800,
     "passPercent": 60,
@@ -2075,6 +2100,7 @@ window.SURVEY = {
     "antiCheat": {
       "onSwitch": true,
       "maxSwitch": 2,
+      "forceFullscreen": true,
       "blockCopy": true,
       "once": true,
       "lockMessage": "官方赛季规划切屏2次后会直接封禁电脑,禁止作答,当前未测试,请自行注意"
@@ -3841,6 +3867,7 @@ window.SURVEY = {
     timerId: null,
     submitted: false,
     locked: false,
+    isFullscreen: false,
     result: null,
     entered: false,
     adminAuthed: false,
@@ -4016,6 +4043,8 @@ window.SURVEY = {
         timer.hidden = true;
       }
     }
+    var fsBtn = $('#fs-enter');
+    if (fsBtn) fsBtn.hidden = isFullscreenOn();
     var sw = $('#switch-count');
     if (sw) {
       sw.hidden = state.switches <= 0;
@@ -4264,6 +4293,7 @@ window.SURVEY = {
       '  <div class="exam-top">' +
       '    <span class="timer" id="timer" hidden></span>' +
       '    <span class="switch-badge" id="switch-count" hidden></span>' +
+      (state.survey.meta.antiCheat.forceFullscreen ? '<button class="ghost-btn fs-enter" id="fs-enter" type="button">进入全屏</button>' : '') +
       '  </div>' +
       '  <div class="exam-layout">' +
       '    <aside class="exam-side" id="exam-side">' + sideCardHtml() + '</aside>' +
@@ -4545,6 +4575,8 @@ window.SURVEY = {
     document.addEventListener('input', onInput);
     document.addEventListener('keydown', onKeyDown);
     document.addEventListener('visibilitychange', onVisibility);
+    document.addEventListener('fullscreenchange', onFullscreenChange);
+    document.addEventListener('webkitfullscreenchange', onFullscreenChange);
     document.addEventListener('submit', onSubmitForm);
     document.addEventListener('copy', function (e) {
       if (!state.survey || !state.survey.meta.antiCheat.blockCopy) return;
@@ -4587,6 +4619,11 @@ window.SURVEY = {
       var idx = Number(jump.getAttribute('data-jump'));
       gotoPage(idx);
       closeSheet();
+      return;
+    }
+    if (t.closest('#fs-enter')) { enterFullscreenForExam(); return; }
+    if (t.closest('#fs-resume')) {
+      requestExamFullscreen().then(function (ok) { if (ok) hideFsPrompt(); });
       return;
     }
     if (t.closest('#id-next')) { nextIdentity(); return; }
@@ -4823,6 +4860,7 @@ window.SURVEY = {
     startTimer();
     render();
     updateChrome();
+    enterFullscreenForExam();
   }
 
   /* ============================================================
@@ -5302,8 +5340,86 @@ window.SURVEY = {
     state.locked = true;
     stopTimer();
     saveDraft();
+    exitExamFullscreen();
+    hideFsPrompt();
     state.view = 'locked';
     render();
+  }
+
+  /* ---------- 强制全屏 ---------- */
+  function fullscreenSupported() {
+    return !!(document.documentElement && document.documentElement.requestFullscreen);
+  }
+
+  function isFullscreenOn() {
+    return !!(document.fullscreenElement || document.webkitFullscreenElement);
+  }
+
+  function requestExamFullscreen() {
+    if (!state.survey || !state.survey.meta.antiCheat.forceFullscreen) return Promise.resolve(false);
+    if (!fullscreenSupported()) return Promise.resolve(false);
+    if (isFullscreenOn()) return Promise.resolve(true);
+    try {
+      var p = document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+      if (p && p.then) return p.then(function () { return true; }, function () { return false; });
+      return Promise.resolve(true);
+    } catch (e) {
+      return Promise.resolve(false);
+    }
+  }
+
+  function exitExamFullscreen() {
+    if (!isFullscreenOn()) return;
+    try {
+      var p = document.exitFullscreen();
+      if (p && p.catch) p.catch(function () { /* ignore */ });
+    } catch (e) { /* ignore */ }
+  }
+
+  function enterFullscreenForExam() {
+    if (!state.survey.meta.antiCheat.forceFullscreen) return;
+    requestExamFullscreen().then(function (ok) {
+      if (!ok && state.view === 'question' && state.entered && !state.locked) {
+        toast('无法自动全屏，请点右上角「进入全屏」', 'warn');
+      }
+    });
+  }
+
+  function onFullscreenChange() {
+    state.isFullscreen = isFullscreenOn();
+    var btn = $('#fs-enter');
+    if (btn) btn.hidden = state.isFullscreen;
+    if (!state.survey || !state.survey.meta.antiCheat.forceFullscreen) return;
+    if (state.isFullscreen) { hideFsPrompt(); return; }
+    if (!state.entered || state.submitted || state.locked || state.view !== 'question') return;
+
+    var locked = registerSwitch();
+    if (locked) return;
+
+    requestExamFullscreen().then(function (ok) {
+      if (!ok) showFsPrompt();
+    });
+  }
+
+  function showFsPrompt() {
+    if ($('#fs-prompt')) return;
+    var mask = document.createElement('div');
+    mask.className = 'fs-prompt';
+    mask.id = 'fs-prompt';
+    mask.innerHTML = '<div class="fs-card">' +
+      '<div class="fs-icon">⛶</div>' +
+      '<h3>已退出全屏</h3>' +
+      '<p>已记录切屏 ' + state.switches + ' 次，达到 ' + state.survey.meta.antiCheat.maxSwitch + ' 次将锁定作答。</p>' +
+      '<button class="fs-resume" id="fs-resume" type="button">点击恢复全屏继续作答</button>' +
+      '</div>';
+    document.body.appendChild(mask);
+    var btn = $('#fs-resume');
+    if (btn) btn.focus();
+  }
+
+  function hideFsPrompt() {
+    var el = $('#fs-prompt');
+    if (el) el.remove();
   }
 
   /* ============================================================
@@ -5376,6 +5492,8 @@ window.SURVEY = {
       if (state.survey.meta.submitEndpoint) syncResponse(resp);
     }
     clearDraft();
+    exitExamFullscreen();
+    hideFsPrompt();
 
     state.view = 'done';
     render();
@@ -5728,6 +5846,8 @@ window.SURVEY = {
       readDnd: readDnd,
       validate: validate,
       registerSwitch: registerSwitch,
+      onFullscreenChange: onFullscreenChange,
+      isFullscreenOn: isFullscreenOn,
       lockExam: lockExam,
       nextIdentity: nextIdentity,
       prevIdentity: prevIdentity,
