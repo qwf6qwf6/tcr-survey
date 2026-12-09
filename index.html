@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#e0453f" />
+<meta name="description" content="TCR 问卷平台 · 单文件问卷与测评系统，支持全部题型、限时、判分与统计" />
+<title>TCR 问卷平台</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23e0453f'/%3E%3Cpath d='M20 22h24v6H35v18h-6V28H20z' fill='%23fff'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="assets/app.css" />
+</head>
+<body>
+
+<div id="app"><div class="boot">正在加载…</div></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<noscript>
+  <div style="max-width:560px;margin:20vh auto;padding:24px;font-family:sans-serif;text-align:center">
+    本问卷需要启用 JavaScript 才能作答，请在浏览器设置中允许 JavaScript 后刷新页面。
+  </div>
+</noscript>
+
+<!-- 顺序：引擎 → 题库 → 管理端 → 界面（界面最后启动，确保依赖已就绪） -->
+<script src="assets/engine.js"></script>
+<script src="questions.js"></script>
+<script src="assets/admin.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
