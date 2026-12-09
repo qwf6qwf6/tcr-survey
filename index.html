@@ -1048,6 +1048,18 @@ input[type="checkbox"] ~ .opt-mark { border-radius: 3px; }
   .lock-actions .btn { width: auto; min-width: 140px; }
 }
 
+/* 尚未到达的题（按顺序作答） */
+.sheet-dot.locked {
+  opacity: .38;
+  cursor: not-allowed;
+  background: #f4f5f9;
+  color: var(--muted);
+}
+@media (prefers-color-scheme: dark) {
+  .sheet-dot.locked { background: #232a36; }
+}
+.sheet-dot.locked:hover { background: #f4f5f9; color: var(--muted); }
+
 </style>
 </head>
 <body>
@@ -3895,6 +3907,7 @@ window.SURVEY = {
     locked: false,
     isFullscreen: false,
     frozen: {},
+    maxIndex: 0,
     result: null,
     entered: false,
     adminAuthed: false,
@@ -3992,6 +4005,7 @@ window.SURVEY = {
       switches: state.switches,
       locked: !!state.locked,
       frozen: state.frozen || {},
+      maxIndex: state.maxIndex || 0,
       updatedAt: Date.now()
     };
     E.store.set(draftStorageKey(), payload);
@@ -4370,10 +4384,15 @@ window.SURVEY = {
     var vis = visibleQuestions();
     var qs = vis.filter(function (q) { return q.type !== 'section'; });
     var curId = (vis[state.index] || {}).id;
+    var maxIdx = state.maxIndex || 0;
     return qs.map(function (q, i) {
       var done = E.isAnswered(q, state.answers[q.id]);
       var cur = q.id === curId;
-      return '<button class="sheet-dot' + (done ? ' done' : '') + (cur ? ' cur' : '') + '" data-jump="' + vis.indexOf(q) + '" type="button">' + (i + 1) + '</button>';
+      var idx = vis.indexOf(q);
+      var locked = idx > maxIdx;
+      return '<button class="sheet-dot' + (done ? ' done' : '') + (cur ? ' cur' : '') + (locked ? ' locked' : '') +
+        '" data-jump="' + idx + '" type="button"' + (locked ? ' disabled aria-disabled="true" title="按顺序作答，尚未到达"' : '') +
+        '>' + (i + 1) + '</button>';
     }).join('');
   }
 
@@ -4830,6 +4849,7 @@ window.SURVEY = {
       state.index = Number(draft.index) || 0;
       state.startAt = draft.startAt || Date.now();
       state.switches = Number(draft.switches) || 0;
+      state.maxIndex = Math.max(Number(draft.maxIndex) || 0, state.index);
       state.locked = true;
       state.view = 'locked';
       render();
@@ -4843,6 +4863,7 @@ window.SURVEY = {
           state.startAt = draft.startAt || Date.now();
           state.switches = Number(draft.switches) || 0;
           state.frozen = draft.frozen || {};
+          state.maxIndex = Math.max(Number(draft.maxIndex) || 0, state.index);
           var elapsed = Math.round((Date.now() - state.startAt) / 1000);
           var left = m.timeLimit > 0 ? Math.max(0, m.timeLimit - elapsed) : 0;
           if (m.timeLimit > 0 && left <= 0) {
@@ -4873,6 +4894,7 @@ window.SURVEY = {
   function startFresh() {
     state.locked = false;
     state.frozen = {};
+    state.maxIndex = 0;
     var preview = !!state.flags.preview;
     state.answers = {};
     state.grades = {};
@@ -5001,6 +5023,10 @@ window.SURVEY = {
     readCurrent();
     var list = visibleQuestions();
     var nextIdx = Math.max(0, Math.min(targetIndex, list.length - 1));
+    if (nextIdx > (state.maxIndex || 0)) {
+      toast('请按顺序作答：点「下一题」继续，不能跳过尚未作答的题目', 'warn');
+      return;
+    }
     state.index = nextIdx;
     render();
   }
@@ -5022,6 +5048,7 @@ window.SURVEY = {
       for (var i = 0; i < list.length; i++) {
         if (list[i].id === q.jump.to) {
           state.index = i;
+          if (state.index > (state.maxIndex || 0)) state.maxIndex = state.index;
           saveDraft();
           render();
           return;
@@ -5032,6 +5059,7 @@ window.SURVEY = {
     if (q.type !== 'section') state.frozen[q.id] = true;
     if (state.index >= list.length - 1) { submitFlow(); return; }
     state.index++;
+    if (state.index > (state.maxIndex || 0)) state.maxIndex = state.index;
     saveDraft();
     render();
   }
@@ -6023,6 +6051,7 @@ window.SURVEY = {
       readDnd: readDnd,
       validate: validate,
       next: next,
+      gotoPage: gotoPage,
       registerSwitch: registerSwitch,
       onFullscreenChange: onFullscreenChange,
       isFullscreenOn: isFullscreenOn,
