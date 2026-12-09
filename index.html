@@ -4693,6 +4693,7 @@ window.SURVEY = {
     else if (name === 'back-done') { state.view = 'done'; render(); }
     else if (name === 'download') { downloadResponse(); }
     else if (name === 'copy-code') { copyResultCode(); }
+    else if (name === 'retake') { retakeExam(); }
     else if (name === 'admin-exit') { location.hash = ''; state.view = 'gate'; render(); }
   }
 
@@ -5588,6 +5589,7 @@ window.SURVEY = {
       (m.showAnswers ? '      <button class="btn btn-primary" data-act="review" type="button">查看答题详情</button>' : '') +
       '      <button class="btn btn-ghost" data-act="download" type="button">下载答卷</button>' +
       (m.resultCode ? '      <button class="btn btn-ghost" data-act="copy-code" type="button">复制结果码</button>' : '') +
+      '      <button class="btn btn-ghost" data-act="retake" type="button">重新作答</button>' +
       '    </div>' +
       '    <p class="gate-foot">如页面关闭，凭「学校 + 姓名」在本机重新打开可查看结果</p>' +
       '  </div>' +
@@ -5668,6 +5670,36 @@ window.SURVEY = {
       render();
       toast('已重置，请重新填写身份');
     });
+  }
+
+  /** 重新作答：清空本次作答，解除本机提交锁，从第 1 题重新开始 */
+  function retakeExam() {
+    ask('重新作答会清空本次作答，并从第 1 题重新开始；已提交的答卷仍保留在本机记录里。确定吗？', '重新作答', '取消')
+      .then(function (yes) {
+        if (!yes) return;
+        clearDraft();
+        E.store.del('done:' + surveyKey() + ':' + identityKey());
+        E.store.del('last-result:' + surveyKey() + ':' + identityKey());
+
+        state.answers = {};
+        state.grades = {};
+        state.frozen = {};
+        state.index = 0;
+        state.switches = 0;
+        state.submitted = false;
+        state.locked = false;
+        state.result = null;
+        state.entered = false;
+        state.startAt = 0;
+        state.remaining = 0;
+        var preview = !!state.flags.preview;
+        state.flags = preview ? { preview: true } : {};
+        stopTimer();
+        exitExamFullscreen();
+        hideFsPrompt();
+        startFresh();
+        toast('已重新开始作答');
+      });
   }
 
   function viewReview() {
@@ -5777,7 +5809,12 @@ window.SURVEY = {
   /* ============================================================
    * 通用弹窗
    * ============================================================ */
+  var askOverride = null;
+
   function ask(message, okText, cancelText) {
+    if (typeof askOverride === 'function') {
+      return Promise.resolve(askOverride(message, okText, cancelText));
+    }
     return new Promise(function (resolve) {
       var mask = document.createElement('div');
       mask.className = 'modal-mask';
@@ -5975,6 +6012,8 @@ window.SURVEY = {
       isFullscreenOn: isFullscreenOn,
       lockExam: lockExam,
       resumeFromLock: resumeFromLock,
+      retakeExam: retakeExam,
+      setAsk: function (fn) { askOverride = fn; },
       resetFromLock: resetFromLock,
       nextIdentity: nextIdentity,
       prevIdentity: prevIdentity,
