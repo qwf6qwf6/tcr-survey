@@ -8996,12 +8996,31 @@ window.SURVEY = {
     return arr;
   }
 
+  /** 去重键：题干 + 选项集合（忽略顺序/标点），用于抽题时避免抽到同一道题 */
+  function dupKey(q) {
+    var norm = function (t) {
+      return String(t == null ? '' : t)
+        .replace(/^\s*[\d*＊.、．)）]+/, '')
+        .replace(/[\s，。、；：？！,.;:?!「」『』（）()【】\[\]“”"'`]/g, '');
+    };
+    return norm(q.title) + '|' + (q.options || []).map(function (o) { return norm(o.label); }).sort().join('§');
+  }
+
   /** 按种子打乱题序，并逐题打乱选项顺序（答案按 value 判定，不受影响） */
   function shuffleSurvey(base, seed) {
     if (!seed) return base;
     var qs = fisherYates(base.questions.slice(), makeRng(seed));
 
-    // 抽题：超过 drawCount 时只保留前 N 道（顺序已随机）
+    // 不重复：题干+选项集合相同的题只保留第一次出现
+    var seen = {};
+    qs = qs.filter(function (q) {
+      var k = dupKey(q);
+      if (seen[k]) return false;
+      seen[k] = true;
+      return true;
+    });
+
+    // 抽题：超过 drawCount 时只保留前 N 道（顺序已随机、已去重）
     var draw = base.meta && base.meta.draw;
     if (draw && draw.enabled && draw.count > 0 && qs.length > draw.count) {
       qs = qs.slice(0, draw.count);
@@ -11258,6 +11277,7 @@ window.SURVEY = {
       chooseBank: chooseBank,
       setSeed: setSeed,
       shuffleSurvey: shuffleSurvey,
+      dupKey: dupKey,
       newSeed: newSeed,
       surveyForBank: surveyForBank,
       buildCsv: function (r) { return E.responsesToCSV(state.survey, [r]); },
