@@ -8934,6 +8934,8 @@ window.SURVEY = {
     frozen: {},
     maxIndex: 0,
     bankKey: '',
+    base: null,
+    seed: 0,
     result: null,
     entered: false,
     adminAuthed: false,
@@ -8955,6 +8957,67 @@ window.SURVEY = {
       if (opt.passPercent != null) copy.meta = copy.meta || {}, copy.meta.passPercent = opt.passPercent;
     }
     return E.normalizeSurvey(copy);
+  }
+
+  /* ---------- 随机打乱（题序 + 选项序） ---------- */
+  function makeRng(seed) {
+    var a = (seed >>> 0) || 1;
+    return function () {
+      a += 0x6D2B79F5;
+      var t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function hashStr(str) {
+    var h = 2166136261;
+    for (var i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  function fisherYates(arr, rng) {
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(rng() * (i + 1));
+      var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+
+  /** 按种子打乱题序，并逐题打乱选项顺序（答案按 value 判定，不受影响） */
+  function shuffleSurvey(base, seed) {
+    if (!seed) return base;
+    var qs = fisherYates(base.questions.slice(), makeRng(seed));
+    var out = qs.map(function (q) {
+      var c = {};
+      for (var k in q) { if (Object.prototype.hasOwnProperty.call(q, k)) c[k] = q[k]; }
+      if (c.options && c.options.length > 1) {
+        c.options = fisherYates(c.options.slice(), makeRng(seed ^ hashStr('opt:' + c.id)));
+      }
+      if (c.items && c.items.length > 1) {
+        c.items = fisherYates(c.items.slice(), makeRng(seed ^ hashStr('item:' + c.id)));
+      }
+      return c;
+    });
+    var out2 = {};
+    for (var k2 in base) { if (Object.prototype.hasOwnProperty.call(base, k2)) out2[k2] = base[k2]; }
+    out2.questions = out;
+    out2._seed = seed;
+    return out2;
+  }
+
+  function setSeed(seed) {
+    state.seed = Number(seed) || 0;
+    state.survey = shuffleSurvey(state.base, state.seed);
+    document.title = state.survey.meta.title;
+  }
+
+  function newSeed() {
+    return (Math.floor(Math.random() * 0x7fffffff) ^ (Date.now() & 0xffff)) >>> 0 || 1;
   }
 
   function loadRawSurvey() {
@@ -9046,6 +9109,7 @@ window.SURVEY = {
       locked: !!state.locked,
       frozen: state.frozen || {},
       maxIndex: state.maxIndex || 0,
+      seed: state.seed || 0,
       updatedAt: Date.now()
     };
     E.store.set(draftStorageKey(), payload);
@@ -9202,7 +9266,9 @@ window.SURVEY = {
 
   function chooseBank(key) {
     state.bankKey = String(key);
-    state.survey = surveyForBank(state.bankKey);
+    state.base = surveyForBank(state.bankKey);
+    state.seed = 0;
+    state.survey = state.base;
     try { if (SS) SS.setItem('tcr-bank:' + rawSurvey.meta.id, state.bankKey); } catch (e) { /* ignore */ }
     document.title = state.survey.meta.title;
     state.view = 'identity';
@@ -9958,6 +10024,7 @@ window.SURVEY = {
           state.switches = Number(draft.switches) || 0;
           state.frozen = draft.frozen || {};
           state.maxIndex = Math.max(Number(draft.maxIndex) || 0, state.index);
+          setSeed(draft.seed || newSeed());
           var elapsed = Math.round((Date.now() - state.startAt) / 1000);
           var left = m.timeLimit > 0 ? Math.max(0, m.timeLimit - elapsed) : 0;
           if (m.timeLimit > 0 && left <= 0) {
@@ -9989,6 +10056,7 @@ window.SURVEY = {
     state.locked = false;
     state.frozen = {};
     state.maxIndex = 0;
+    setSeed(newSeed());
     var preview = !!state.flags.preview;
     state.answers = {};
     state.grades = {};
@@ -10739,6 +10807,7 @@ window.SURVEY = {
 
   /** 继续做题：解锁 + 切屏归零 */
   function resumeFromLock() {
+    if (!state.seed) setSeed(newSeed());
     state.locked = false;
     state.switches = 0;
     state.entered = true;
@@ -11092,7 +11161,8 @@ window.SURVEY = {
     try { savedBank = (SS && SS.getItem('tcr-bank:' + rawSurvey.meta.id)) || ''; } catch (e) { savedBank = ''; }
     if (savedBank && m.banks.enabled && m.banks.options.some(function (o) { return o.key === savedBank; })) {
       state.bankKey = savedBank;
-      state.survey = surveyForBank(savedBank);
+      state.base = surveyForBank(savedBank);
+      state.survey = state.base;
     }
 
     if (m.gate.enabled && m.gate.password && !gatePassed && !state.flags.preview) {
@@ -11133,6 +11203,7 @@ window.SURVEY = {
       state.survey = E.normalizeSurvey(rawSurvey);
       document.title = state.survey.meta.title;
       bindGlobalEvents();
+      state.base = state.survey;
       restoryIdentity();
       bootView();
       detectCollector();
@@ -11164,6 +11235,9 @@ window.SURVEY = {
       resumeFromLock: resumeFromLock,
       retakeExam: retakeExam,
       chooseBank: chooseBank,
+      setSeed: setSeed,
+      shuffleSurvey: shuffleSurvey,
+      newSeed: newSeed,
       surveyForBank: surveyForBank,
       buildCsv: function (r) { return E.responsesToCSV(state.survey, [r]); },
       setAsk: function (fn) { askOverride = fn; },
