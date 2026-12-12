@@ -1439,6 +1439,10 @@ input[type="checkbox"] ~ .opt-mark { border-radius: 3px; }
         desc: (meta.identity && meta.identity.desc) || '',
         fields: []
       },
+      draw: {
+        enabled: !!(meta.draw && meta.draw.enabled),
+        count: Math.max(0, Number(meta.draw && meta.draw.count) || 0)
+      },
       random: {
         enabled: !!(meta.random && meta.random.enabled),
         count: Math.max(0, Number(meta.random && meta.random.count) || 0)
@@ -2210,8 +2214,8 @@ window.SURVEY = {
      ],
      "label": "使用 27 赛季预测题库（可能错误）",
      "desc": "在 26 年题库基础上加入按 2027 新规改写的题目，改写依据尚未最终定稿，存在错误风险。",
-     "count": 177,
-     "timeLimit": 5400,
+     "count": 100,
+     "timeLimit": 3600,
      "badge": "含预测题",
      "warn": true
     }
@@ -2271,6 +2275,10 @@ window.SURVEY = {
    "accent2": "#5aa9ff"
   },
   "footer": "TCR 问卷平台",
+  "draw": {
+   "enabled": true,
+   "count": 100
+  },
   "random": {
    "enabled": false,
    "count": 0
@@ -8992,6 +9000,12 @@ window.SURVEY = {
   function shuffleSurvey(base, seed) {
     if (!seed) return base;
     var qs = fisherYates(base.questions.slice(), makeRng(seed));
+
+    // 抽题：超过 drawCount 时只保留前 N 道（顺序已随机）
+    var draw = base.meta && base.meta.draw;
+    if (draw && draw.enabled && draw.count > 0 && qs.length > draw.count) {
+      qs = qs.slice(0, draw.count);
+    }
     var out = qs.map(function (q) {
       var c = {};
       for (var k in q) { if (Object.prototype.hasOwnProperty.call(q, k)) c[k] = q[k]; }
@@ -9245,7 +9259,7 @@ window.SURVEY = {
         '</span>' +
         (o.desc ? '<span class="bank-desc">' + E.esc(o.desc) + '</span>' : '') +
         '<span class="bank-meta">' +
-        (o.count ? '<span>' + o.count + ' 题</span>' : '') +
+        (o.count ? '<span>' + drawnCount(o.count) + ' 题</span>' : '') +
         (o.timeLimit ? '<span>限时 ' + Math.round(o.timeLimit / 60) + ' 分钟</span>' : '') +
         '<span>每题 1 分</span>' +
         '</span>' +
@@ -9262,6 +9276,13 @@ window.SURVEY = {
       '      <p class="gate-foot">选定后本次作答按该范围出题；刷新不会改变已选范围。</p>' +
       '    </div>' +
       '  </div>' + footerHtml() + '</div>';
+  }
+
+  /** 该题库范围实际会出多少题（受全局抽题上限约束） */
+  function drawnCount(pool) {
+    var draw = state.base && state.base.meta && state.base.meta.draw;
+    if (draw && draw.enabled && draw.count > 0 && pool > draw.count) return draw.count;
+    return pool;
   }
 
   function chooseBank(key) {
