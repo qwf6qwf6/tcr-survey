@@ -2166,29 +2166,32 @@ input[type="checkbox"] ~ .opt-mark { border-radius: 3px; }
 /*!
  * TCR 问卷平台 · 题库
  * ------------------------------------------------------------
- * 来源：RMUC2027规则测评题库（合并版·179道）_核对标注.xlsx（2026-12-13 修订版）
- *   ① 合并题库（179道）工作表；剔除「题组 = 删除（重复）」的 2 题（N127 / N146）
+ * 来源：RMUC2027规则测评题库（合并版·206道）.xlsx →「① 题库（206道）」工作表
  *
  * 题目按 set 分组：
- *   set: '2026' —— 题组「保留」（79 题）
- *   set: '2027' —— 题组「改写」，按 2027 新规预测改写（98 题，可能错误）
+ *   set: '2026' —— 题组「保留」，2026 已确认、未变更（78 题）
+ *   set: '2027' —— 题组「改写」，按 2027 新规改写/新编（128 题，可能错误）
  *
- * meta.banks 决定答题前让用户选择使用哪套题库。
+ * 每场作答按 meta.draw 随机抽 100 题（不足则全出），并打乱题序与选项顺序。
  * 每题 1 分，全部单选。改完刷新 index.html 生效；单文件版需 node build.js。
  */
 window.SURVEY = {
- "version": 6,
+ "version": 7,
  "meta": {
   "id": "rmuc-2027-rules-bank",
   "title": "RMUC 2027 规则测评",
   "subtitle": "机器人比赛规则题库",
-  "intro": "本卷取自《RMUC2027 规则测评题库（合并版）》，可先选择题库范围：\n· 仅使用 26 年确信题库：只考 2026 赛季已确认、未变更的规则条文，答案可靠。\n· 使用 27 赛季预测题库：在 26 年题库基础上，加入按 2027 新规改写的题目，这些改写题可能存在问题。\n答题过程中请勿切换窗口，切屏 2 次会锁定作答。",
+  "intro": "本卷取自《RMUC2027 规则测评题库（合并版·206道）》，可先选择题库范围：\n· 仅使用 26 年确信题库：只考 2026 赛季已确认、未变更的规则条文，答案可靠。\n· 使用 27 赛季预测题库：在 26 年题库基础上加入按 2027 新规改写的题目，从 206 题中随机抽 100 题，这些改写题可能存在问题。\n答题过程中请勿切换窗口，切屏 2 次会锁定作答。",
   "timeLimit": 2400,
   "passPercent": 60,
   "showScore": true,
   "showAnswers": true,
   "resultCode": true,
   "afterSubmit": "成绩已记录。错题可以在「答题详情」里对照依据再复习一遍。",
+  "draw": {
+   "enabled": true,
+   "count": 100
+  },
   "banks": {
    "enabled": true,
    "title": "选择本次使用的题库",
@@ -2201,7 +2204,7 @@ window.SURVEY = {
      ],
      "label": "仅使用 26 年确信题库",
      "desc": "来自 2026 赛季已确认规则，未受 2027 变更影响，答案可靠。",
-     "count": 79,
+     "count": 78,
      "timeLimit": 2400,
      "badge": "稳妥",
      "warn": false
@@ -2275,10 +2278,6 @@ window.SURVEY = {
    "accent2": "#5aa9ff"
   },
   "footer": "TCR 问卷平台",
-  "draw": {
-   "enabled": true,
-   "count": 100
-  },
   "random": {
    "enabled": false,
    "count": 0
@@ -5517,40 +5516,6 @@ window.SURVEY = {
    ]
   },
   {
-   "id": "N169",
-   "set": "2026",
-   "type": "single",
-   "required": true,
-   "title": "以下不属于机器人整机成品及开源机器人使用规范无效再设计的是?\n○气缸和电推杆互换\n○飞镖挂载方式的重新设计",
-   "options": [
-    {
-     "value": "a",
-     "label": "气缸和电推杆互换"
-    },
-    {
-     "value": "b",
-     "label": "飞镖挂载方式的重新设计"
-    },
-    {
-     "value": "c",
-     "label": "非主要承重结构、遮罩防护结构改动"
-    },
-    {
-     "value": "d",
-     "label": "裁判系统机载端模块放置方位变化至少3个模块，但不导致机器人系统出现拓扑结构变化"
-    }
-   ],
-   "answer": "d",
-   "score": {
-    "mode": "auto",
-    "points": 1,
-    "partial": false
-   },
-   "evidence": [
-    "机器人制作规范V2.0.0 2.2.2 非充分再设计（对照 2.2.3 无效再设计清单） P29"
-   ]
-  },
-  {
    "id": "M002",
    "set": "2027",
    "type": "single",
@@ -8302,6 +8267,1026 @@ window.SURVEY = {
    },
    "evidence": [
     "规则 表5-12"
+   ]
+  },
+  {
+   "id": "X001",
+   "set": "2027",
+   "type": "single",
+   "required": true,
+   "title": "关于 2027 赛季自适应装甲机制，下列说法正确的是",
+   "options": [
+    {
+     "value": "a",
+     "label": "比赛开始时，所有装甲板均为「默认」状态"
+    },
+    {
+     "value": "b",
+     "label": "比赛开始时，己方装甲板默认全部为「已加固」状态"
+    },
+    {
+     "value": "c",
+     "label": "自适应装甲只作用于基地装甲，不作用于机器人装甲"
+    },
+    {
+     "value": "d",
+     "label": "已加固区域受到的弹丸伤害为原始伤害的 1.5 倍"
+    }
+   ],
+   "answer": "a",
+   "score": {
+    "mode": "auto",
+    "points": 1,
+    "partial": false
+   },
+   "evidence": [
+    "《规则》§5.2、表5-5"
+   ]
+  },
+  {
+   "id": "X002",
+   "set": "2027",
+   "type": "single",
+   "required": true,
+   "title": "自适应装甲机制中，双方获得「加固机会」的规则是",
+   "options": [
+    {
+     "value": "a",
+     "label": "每经过 2 分钟获得 1 次，机会不可累积"
+    },
+    {
+     "value": "b",
+     "label": "每经过 1 分钟获得 1 次，机会可以累积"
+    },
+    {
+     "value": "c",
+     "label": "仅在比赛开始时获得 1 次，用完即止"
+    },
+    {
+     "value": "d",
+     "label": "己方装甲每被命中 1 发弹丸，获得 1 次"
+    }
+   ],
+   "answer": "b",
+   "score": {
+    "mode": "auto",
+    "points": 1,
+    "partial": false
+   },
+   "evidence": [
+    "《规则》§5.2"
+   ]
+  },
+  {
+   "id": "X003",
+   "set": "2027",
+   "type": "single",
+   "required": true,
+   "title": "关于自适应装甲「加固中心点」的选择，下列说法正确的是",
+   "options": [
+    {
+     "value": "a",
+     "label": "由操作手在比赛开始时自行指定，整局不可更改"
+    },
+    {
+     "value": "b",
+     "label": "由主裁判在每局开始时随机指定，双方相同"
+    },
+    {
+     "value": "c",
+     "label": "一方当局累计命中弹丸数≥10 后，由该方雷达消耗 1 次加固机会选择或改变 1 个中心点"
+    },
+    {
+     "value": "d",
+     "label": "固定为装甲模块几何中心，任何情况下都不能改变"
+    }
+   ],
+   "answer": "c",
+   "score": {
+    "mode": "auto",
+    "points": 1,
+    "partial": false
+   },
+   "evidence": [
+    "《规则》§5.2"
+   ]
+  },
+  {
+   "id": "X004",
+   "set": "2027",
+   "type": "single",
+   "required": true,
+   "title": "自适应装甲各区域的弹丸伤害倍率，下列对应正确的是",
+   "options": [
+    {
+     "value": "a",
+     "label": "已加固 ×0.5；未加固 ×1.5；默认 ×1"
+    },
+    {
+     "value": "b",
+     "label": "已加固 ×1.5；未加固 ×0.5；默认 ×1"
+    },
+    {
+     "value": "c",
+     "label": "已加固 ×0.5；未加固 ×1；默认 ×1.5"
+    },
+    {
+     "value": "d",
+     "label": "已加固 ×1；未加固 ×1.5；默认 ×0.5"
+    }
+   ],
+   "answer": "a",
+   "score": {
+    "mode": "auto",
+    "points": 1,
+    "partial": false
+   },
+   "evidence": [
+    "《规则》表5-5"
+   ]
+  },
+  {
+   "id": "X005",
+   "set": "2027",
+   "type": "single",
+   "required": true,
+   "title": "激活己方制高点增益点的机器人可以获得",
+   "options": [
+    {
+     "value": "a",
+     "label": "25% 防御增益，且能够远程兑换允许发弹量"
+    },
+    {
+     "value": "b",
+     "label": "50% 攻击增益，并获得 1.5 倍热量冷却"
+    },
+    {
+     "value": "c",
+     "label": "100% 防御增益，但不能兑换允许发弹量"
+    },
+    {
+     "value": "d",
+     "label": "50% 防御增益，且能够非远程兑换允许发弹量"
+    }
+   ],
+   "answer": "d",
+   "score": {
+    "mode": "auto",
+    "points": 1,
+    "partial": false
+   },
+   "evidence": [
+    "《规则》§5.6.4.3"
+   ]
+  },
+  {
+   "id": "X006",
+   "set": "2027",
+   "type": "single",
+   "required": true,
+   "title": "关于 2027 赛季新增的制高点，下列说法正确的是",
+   "options": [
+    {
+     "value": "a",
+     "label": "位于公路区，只能从隧道内部进入"
+    },
+    {
+     "value": "b",
+     "label": "位于基地区，梯形高地与制高点连接处为三级台阶，机器人可攀越台阶进入"
+    },
+    {
+     "value": "c",
+     "label": "位于中央高地，只能由空中机器人进入"
+    },
+    {
+     "value": "d",
+     "label": "位于补给区，机器人可从任意方向直接进入"
+    }
+   ],
+   "answer": "b",
+   "score": {
+    "mode": "auto",
+    "points": 1,
+    "partial": false
+   },
+   "evidence": [
+    "《规则》4.2.4"
+   ]
+  },
+  {
+   "id": "X007",
+   "set": "2027",
+   "type": "single",
+   "required": true,
+   "title": "重装机器人安装或拆除模块化 42mm 发射机构，只能在下列哪个位置进行？",
+   "options": [
+    {
+     "value": "a",
+     "label": "己方启动区"
+    },
+    {
+     "value": "b",
+     "label": "中央高地"
+    },
+    {
+     "value": "c",
+     "label": "补给区的工作台"
+    },
+    {
+     "value": "d",
+     "label": "战场内任意位置"
+    }
+   ],
+   "answer": "c",
+   "score": {
+    "mode": "auto",
+    "points": 1,
+    "partial": false
+   },
+   "evidence": [
+    "《规则》§5.7.1"
+   ]
+  },
+  {
+   "id": "X008",
+   "set": "2027",
+   "type": "single",
+   "required": true,
+   "title": "重装机器人将自身分解为子机器人或多个用柔性电缆连接的子系统（或从该状态合并），只能在",
+   "options": [
+    {
+     "value": "a",
+     "label": "补给区的工作台"
+    },
+    {
+     "value": "b",
+     "label": "己方基地"
+    },
+    {
+     "value": "c",
+     "label": "装配区增益点"
+    },
+    {
+     "value": "d",
+     "label": "制高点"
+    }
+   ],
+   "answer": "a",
+   "score": {
+    "mode": "auto",
+    "points": 1,
+    "partial": false
+   },
+   "evidence": [
+    "《规则》§5.7.1、R46"
+   ]
+  },
+  {
+   "id": "X009",
+   "set": "2027",
+   "type": "single",
+   "required": true,
+   "title": "关于哨兵机器人的「强化姿态」，下列说法正确的是",
+   "options": [
+    {
+     "value": "a",
+     "label": "强化姿态可以无限次进入，仅受 5 秒切换冷却限制"
+    },
+    {
+     "value": "b",
+     "label": "所有强化姿态共用同一个 15 秒计时"
+    },
+    {
+     "value": "c",
+     "label": "强化姿态每次最多可持续 3 分钟"
+    },
+    {
+     "value": "d",
+     "label": "每种强化姿态至多仅能累计进入 15 秒，不同强化姿态的计时相互独立"
+    }
+   ],
+   "answer": "d",
+   "score": {
+    "mode": "auto",
+    "points": 1,
+    "partial": false
+   },
+   "evidence": [
+    "《规则》§5.7.2、表5-28"
+   ]
+  },
+  {
+   "id": "X010",
+   "set": "2027",
+   "type": "single",
+   "required": true,
+   "title": "某哨兵机器人从比赛开始一直处于移动姿态累计 4 分钟，且未进入过其他姿态。此时其底盘功率增益相对原来变为多少倍？",
+   "options": [
+    {
+     "value": "a",
+     "label": "1.5"
+    },
+    {
+     "value": "b",
+     "label": "1.2"
+    },
+    {
+     "value": "c",
+     "label": "1.0"
+    },
+    {
+     "value": "d",
+     "label": "2.0"
+    }
+   ],
+   "answer": "b",
+   "score": {
+    "mode": "auto",
+    "points": 1,
+    "partial": false
+   },
+   "evidence": [
+    "《规则》表5-28"
+   ]
+  },
+  {
+   "id": "X011",
+   "set": "2027",
+   "type": "single",
+   "required": true,
+   "title": "当一方重装机器人连续 4 秒未发射 42mm 弹丸时，会发生什么？",
+   "options": [
+    {
+     "value": "a",
+     "label": "己方重装机器人立即被罚下"
+    },
+    {
+     "value": "b",
+     "label": "对方基地护甲立即展开"
+    },
+    {
+     "value": "c",
+     "label": "对方机器人、前哨站、基地的所有装甲屏蔽 42mm 弹丸伤害，直到重装机器人发射 42mm 弹丸"
+    },
+    {
+     "value": "d",
+     "label": "己方所有机器人获得 50% 防御增益"
+    }
+   ],
+   "answer": "c",
+   "score": {
+    "mode": "auto",
+    "points": 1,
+    "partial": false
+   },
+   "evidence": [
+    "《规则》§5.1"
+   ]
+  },
+  {
+   "id": "X012",
+   "set": "2027",
+   "type": "single",
+   "required": true,
+   "title": "飞镖命中对方「前哨站飞镖检测模块」的原始伤害是多少？",
+   "options": [
+    {
+     "value": "a",
+     "label": "1000"
+    },
+    {
+     "value": "b",
+     "label": "800"
+    },
+    {
+     "value": "c",
+     "label": "750"
+    },
+    {
+     "value": "d",
+     "label": "1250"
+    }
+   ],
+   "answer": "a",
+   "score": {
+    "mode": "auto",
+    "points": 1,
+    "partial": false
+   },
+   "evidence": [
+    "《规则》表5-2"
+   ]
+  },
+  {
+   "id": "X013",
+   "set": "2027",
+   "type": "single",
+   "required": true,
+   "title": "关于中央高地增益点，下列说法正确的是",
+   "options": [
+    {
+     "value": "a",
+     "label": "仅步兵可激活；双方可同时激活；激活者获得 50% 防御增益"
+    },
+    {
+     "value": "b",
+     "label": "仅重装可激活；双方可同时激活；激活者获得 25% 防御增益"
+    },
+    {
+     "value": "c",
+     "label": "所有机器人都可激活；一方激活后另一方仍可同时激活；激活者获得 50% 防御增益"
+    },
+    {
+     "value": "d",
+     "label": "重装、步兵、哨兵均可激活；一方激活后另一方无法同时激活；激活者获得 25% 防御增益"
+    }
+   ],
+   "answer": "d",
+   "score": {
+    "mode": "auto",
+    "points": 1,
+    "partial": false
+   },
+   "evidence": [
+    "《规则》§5.6.4.4"
+   ]
+  },
+  {
+   "id": "X014",
+   "set": "2027",
+   "type": "single",
+   "required": true,
+   "title": "地面机器人激活己方完全控制的前哨阵地对应的前哨站增益点时，获得的回血增益为",
+   "options": [
+    {
+     "value": "a",
+     "label": "相当于此时补给区回血速率的 100%"
+    },
+    {
+     "value": "b",
+     "label": "相当于此时补给区回血速率的 50%"
+    },
+    {
+     "value": "c",
+     "label": "固定为每秒上限血量的 10%"
+    },
+    {
+     "value": "d",
+     "label": "固定为每秒上限血量的 25%"
+    }
+   ],
+   "answer": "b",
+   "score": {
+    "mode": "auto",
+    "points": 1,
+    "partial": false
+   },
+   "evidence": [
+    "《规则》§5.3.1"
+   ]
+  },
+  {
+   "id": "X015",
+   "set": "2027",
+   "type": "single",
+   "required": true,
+   "title": "2027 赛季后勤系数 λ 与基地已损失血量 Δ 的关系是",
+   "options": [
+    {
+     "value": "a",
+     "label": "λ = 1 − Δ/10000；只影响图传分辨率"
+    },
+    {
+     "value": "b",
+     "label": "λ = Δ/20000；基地血量越低，图传分辨率越高"
+    },
+    {
+     "value": "c",
+     "label": "λ = 1 − Δ/20000；基地血量降低会同时影响复活读条、补给区回血、远程回血比例、交互带宽和图传分辨率"
+    },
+    {
+     "value": "d",
+     "label": "λ 固定为 1，不随基地血量变化"
+    }
+   ],
+   "answer": "c",
+   "score": {
+    "mode": "auto",
+    "points": 1,
+    "partial": false
+   },
+   "evidence": [
+    "《规则》§5.6.1、表5-19"
+   ]
+  },
+  {
+   "id": "X016",
+   "set": "2027",
+   "type": "single",
+   "required": true,
+   "title": "2027 赛季每场比赛首局的最低上场阵容是",
+   "options": [
+    {
+     "value": "a",
+     "label": "至少 3 台地面机器人"
+    },
+    {
+     "value": "b",
+     "label": "至少 4 台地面机器人"
+    },
+    {
+     "value": "c",
+     "label": "至少 2 台地面机器人加 1 台空中机器人"
+    },
+    {
+     "value": "d",
+     "label": "必须上满 6 台机器人"
+    }
+   ],
+   "answer": "a",
+   "score": {
+    "mode": "auto",
+    "points": 1,
+    "partial": false
+   },
+   "evidence": [
+    "《规则》P22、R35"
+   ]
+  },
+  {
+   "id": "X017",
+   "set": "2027",
+   "type": "single",
+   "required": true,
+   "title": "每支队伍在独立赛事阶段可以登记注册的机器人总数为",
+   "options": [
+    {
+     "value": "a",
+     "label": "6 台"
+    },
+    {
+     "value": "b",
+     "label": "8 台"
+    },
+    {
+     "value": "c",
+     "label": "12 台（所有备用机器人均计入）"
+    },
+    {
+     "value": "d",
+     "label": "9 台（备用飞镖镖体和备用空中机器人不占用总数）"
+    }
+   ],
+   "answer": "d",
+   "score": {
+    "mode": "auto",
+    "points": 1,
+    "partial": false
+   },
+   "evidence": [
+    "《规则》P22"
+   ]
+  },
+  {
+   "id": "X018",
+   "set": "2027",
+   "type": "single",
+   "required": true,
+   "title": "机器人在持有地形跨越增益（跨越隧道）时，又获得地形跨越增益（高地），此时将获得",
+   "options": [
+    {
+     "value": "a",
+     "label": "75% 防御增益，持续时间叠加"
+    },
+    {
+     "value": "b",
+     "label": "50% 防御增益，持续时间取当前剩余时间与新增益持续时间的较大值"
+    },
+    {
+     "value": "c",
+     "label": "25% 防御增益，持续时间重置为 30 秒"
+    },
+    {
+     "value": "d",
+     "label": "两种增益分别独立生效，防御增益仍为 25%"
+    }
+   ],
+   "answer": "b",
+   "score": {
+    "mode": "auto",
+    "points": 1,
+    "partial": false
+   },
+   "evidence": [
+    "《规则》§5.6.4.5"
+   ]
+  },
+  {
+   "id": "X019",
+   "set": "2027",
+   "type": "single",
+   "required": true,
+   "title": "机器人按顺序检测到隧道一端、内部和另一端的场地交互模块卡，可获得的地形跨越增益是",
+   "options": [
+    {
+     "value": "a",
+     "label": "25% 防御增益，持续 30 秒"
+    },
+    {
+     "value": "b",
+     "label": "50% 防御增益，持续 30 秒"
+    },
+    {
+     "value": "c",
+     "label": "1.5 倍热量冷却增益，持续 120 秒"
+    },
+    {
+     "value": "d",
+     "label": "2 倍热量冷却增益，持续 60 秒"
+    }
+   ],
+   "answer": "c",
+   "score": {
+    "mode": "auto",
+    "points": 1,
+    "partial": false
+   },
+   "evidence": [
+    "《规则》表5-27"
+   ]
+  },
+  {
+   "id": "X020",
+   "set": "2027",
+   "type": "single",
+   "required": true,
+   "title": "机器人仅按顺序检测到隧道一端和另一端的场地交互模块卡（不经过内部），可获得的地形跨越增益是",
+   "options": [
+    {
+     "value": "a",
+     "label": "25% 防御增益，持续 30 秒"
+    },
+    {
+     "value": "b",
+     "label": "1.5 倍热量冷却增益，持续 120 秒"
+    },
+    {
+     "value": "c",
+     "label": "50% 防御增益，持续 5 秒"
+    },
+    {
+     "value": "d",
+     "label": "25% 防御增益，持续 5 秒"
+    }
+   ],
+   "answer": "a",
+   "score": {
+    "mode": "auto",
+    "points": 1,
+    "partial": false
+   },
+   "evidence": [
+    "《规则》表5-27"
+   ]
+  },
+  {
+   "id": "X021",
+   "set": "2027",
+   "type": "single",
+   "required": true,
+   "title": "2027 赛季比赛中，倒计时 00:59 时双方各获得多少金币？",
+   "options": [
+    {
+     "value": "a",
+     "label": "100"
+    },
+    {
+     "value": "b",
+     "label": "150"
+    },
+    {
+     "value": "c",
+     "label": "800"
+    },
+    {
+     "value": "d",
+     "label": "300"
+    }
+   ],
+   "answer": "d",
+   "score": {
+    "mode": "auto",
+    "points": 1,
+    "partial": false
+   },
+   "evidence": [
+    "《规则》表5-6"
+   ]
+  },
+  {
+   "id": "X022",
+   "set": "2027",
+   "type": "single",
+   "required": true,
+   "title": "地面机器人远程兑换血量成功后，其回血效果是",
+   "options": [
+    {
+     "value": "a",
+     "label": "立即增加上限血量的 25%"
+    },
+    {
+     "value": "b",
+     "label": "确定兑换 6 秒后，增加此时上限血量的 60%（不超过上限血量）"
+    },
+    {
+     "value": "c",
+     "label": "确定兑换 3 秒后，增加当前血量的 100%"
+    },
+    {
+     "value": "d",
+     "label": "确定兑换 10 秒后，增加上限血量的 50%"
+    }
+   ],
+   "answer": "b",
+   "score": {
+    "mode": "auto",
+    "points": 1,
+    "partial": false
+   },
+   "evidence": [
+    "《规则》§5.3.1"
+   ]
+  },
+  {
+   "id": "X023",
+   "set": "2027",
+   "type": "single",
+   "required": true,
+   "title": "关于飞镖发射站闸门，下列说法正确的是",
+   "options": [
+    {
+     "value": "a",
+     "label": "闸门完全开启约需 3 秒；发射时间 60 秒；检测窗口 20 秒；无冷却"
+    },
+    {
+     "value": "b",
+     "label": "闸门完全开启约需 7 秒；发射时间 15 秒；检测窗口 30 秒；冷却 40 秒"
+    },
+    {
+     "value": "c",
+     "label": "闸门完全开启约需 7 秒；开启后指挥手有 30 秒发射时间；对方飞镖检测窗口持续 40 秒；第一次关闭后有 15 秒冷却"
+    },
+    {
+     "value": "d",
+     "label": "闸门开启与关闭可随时进行，不受时间限制"
+    }
+   ],
+   "answer": "c",
+   "score": {
+    "mode": "auto",
+    "points": 1,
+    "partial": false
+   },
+   "evidence": [
+    "《规则》§5.7.3"
+   ]
+  },
+  {
+   "id": "X024",
+   "set": "2027",
+   "type": "single",
+   "required": true,
+   "title": "关于 2027 赛季机库，下列说法正确的是",
+   "options": [
+    {
+     "value": "a",
+     "label": "最大供电总容量 300Wh，最大收纳尺寸 300*300*200mm，最多可装载 4 台空中机器人"
+    },
+    {
+     "value": "b",
+     "label": "最大供电总容量 900Wh，最大收纳尺寸 600*600*600mm，最多装载 1 台"
+    },
+    {
+     "value": "c",
+     "label": "最大供电总容量 300Wh，最大伸展尺寸 600*300*400mm，最多装载 8 台"
+    },
+    {
+     "value": "d",
+     "label": "最大供电总容量 100Wh，无尺寸限制，装载数量不限"
+    }
+   ],
+   "answer": "a",
+   "score": {
+    "mode": "auto",
+    "points": 1,
+    "partial": false
+   },
+   "evidence": [
+    "《制作规范》表2-10"
+   ]
+  },
+  {
+   "id": "X025",
+   "set": "2027",
+   "type": "single",
+   "required": true,
+   "title": "关于 2027 赛季的数据链路，下列说法正确的是",
+   "options": [
+    {
+     "value": "a",
+     "label": "遥控器链路可传输键鼠指令和遥控器杆量信息"
+    },
+    {
+     "value": "b",
+     "label": "裁判系统串口用于传输自定义终端信息"
+    },
+    {
+     "value": "c",
+     "label": "图传链路用于传输多机通信信息"
+    },
+    {
+     "value": "d",
+     "label": "相机图传模块（接收端）可传输键鼠指令和遥控器杆量信息"
+    }
+   ],
+   "answer": "d",
+   "score": {
+    "mode": "auto",
+    "points": 1,
+    "partial": false
+   },
+   "evidence": [
+    "《制作规范》表2-2"
+   ]
+  },
+  {
+   "id": "X026",
+   "set": "2027",
+   "type": "single",
+   "required": true,
+   "title": "三分钟准备阶段剩余多少秒后，参赛队员禁止在赛场内继续调试机器人？",
+   "options": [
+    {
+     "value": "a",
+     "label": "15 秒"
+    },
+    {
+     "value": "b",
+     "label": "30 秒"
+    },
+    {
+     "value": "c",
+     "label": "60 秒"
+    },
+    {
+     "value": "d",
+     "label": "10 秒"
+    }
+   ],
+   "answer": "b",
+   "score": {
+    "mode": "auto",
+    "points": 1,
+    "partial": false
+   },
+   "evidence": [
+    "《规则》R22"
+   ]
+  },
+  {
+   "id": "X027",
+   "set": "2027",
+   "type": "single",
+   "required": true,
+   "title": "比赛过程中，一方机器人主动攻击对方飞镖发射架或雷达，最高会受到什么判罚？",
+   "options": [
+    {
+     "value": "a",
+     "label": "一次黄牌警告"
+    },
+    {
+     "value": "b",
+     "label": "一次口头警告"
+    },
+    {
+     "value": "c",
+     "label": "取消违规方的比赛资格"
+    },
+    {
+     "value": "d",
+     "label": "当局判负"
+    }
+   ],
+   "answer": "c",
+   "score": {
+    "mode": "auto",
+    "points": 1,
+    "partial": false
+   },
+   "evidence": [
+    "《规则》R53"
+   ]
+  },
+  {
+   "id": "X028",
+   "set": "2027",
+   "type": "single",
+   "required": true,
+   "title": "比赛过程中，若定位模块或测速模块的安装不符合要求，将如何处理？",
+   "options": [
+    {
+     "value": "a",
+     "label": "该局视为对应模块离线"
+    },
+    {
+     "value": "b",
+     "label": "直接取消该队比赛资格"
+    },
+    {
+     "value": "c",
+     "label": "仅口头警告，不影响比赛"
+    },
+    {
+     "value": "d",
+     "label": "该局判负"
+    }
+   ],
+   "answer": "a",
+   "score": {
+    "mode": "auto",
+    "points": 1,
+    "partial": false
+   },
+   "evidence": [
+    "《规则》R36 注"
+   ]
+  },
+  {
+   "id": "X029",
+   "set": "2027",
+   "type": "single",
+   "required": true,
+   "title": "关于超级电容模组，下列说法正确的是",
+   "options": [
+    {
+     "value": "a",
+     "label": "所有机器人都可以安装，每台最多 2 组"
+    },
+    {
+     "value": "b",
+     "label": "仅地面机器人可以安装；标称能量合计不超过 2200J，实测不超过 2000J"
+    },
+    {
+     "value": "c",
+     "label": "空中机器人可以安装，单台不超过 900Wh"
+    },
+    {
+     "value": "d",
+     "label": "仅地面机器人可以安装，每台最多 1 组；单台模组标称能量合计不超过 2000J，实测不超过 2200J"
+    }
+   ],
+   "answer": "d",
+   "score": {
+    "mode": "auto",
+    "points": 1,
+    "partial": false
+   },
+   "evidence": [
+    "《制作规范》S5、S6"
+   ]
+  },
+  {
+   "id": "X030",
+   "set": "2027",
+   "type": "single",
+   "required": true,
+   "title": "下列气体中，不能作为机器人气动系统工作气体的是",
+   "options": [
+    {
+     "value": "a",
+     "label": "空气"
+    },
+    {
+     "value": "b",
+     "label": "氢气"
+    },
+    {
+     "value": "c",
+     "label": "氮气"
+    },
+    {
+     "value": "d",
+     "label": "二氧化碳"
+    }
+   ],
+   "answer": "b",
+   "score": {
+    "mode": "auto",
+    "points": 1,
+    "partial": false
+   },
+   "evidence": [
+    "《制作规范》S10"
    ]
   }
  ]
