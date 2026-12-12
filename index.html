@@ -9104,6 +9104,7 @@ window.SURVEY = {
     if (state.view === 'boot') { app.innerHTML = '<div class="boot">正在加载…</div>'; return; }
 
     if (state.view === 'gate') app.innerHTML = viewGate();
+    else if (state.view === 'banks') app.innerHTML = viewBanks();
     else if (state.view === 'identity') app.innerHTML = viewIdentity();
     else if (state.view === 'question') app.innerHTML = viewQuestion();
     else if (state.view === 'done') app.innerHTML = viewDone();
@@ -11149,7 +11150,8 @@ window.SURVEY = {
         question: function () { return viewQuestion(); },
         done: function () { return viewDone(); },
         review: function () { return viewReview(); },
-        locked: function () { return viewLocked(); }
+        locked: function () { return viewLocked(); },
+        banks: function () { return viewBanks(); }
       },
       questionBody: questionBody,
       sectionBody: sectionBody,
